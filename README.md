@@ -14,10 +14,8 @@ A Flutter app to create, organise and track daily tasks. Data is stored on the d
 Requires Flutter 3.27 or newer.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/prashant8155/task_manager.git
 cd task_manager
-flutter create . --platforms=android,ios   # generates the android/ and ios/ folders
-rm test/widget_test.dart                     # delete the sample test that command adds
 flutter pub get
 flutter run
 ```
@@ -48,7 +46,7 @@ lib/
 - There is no separate use case layer: each use case would only forward one repository call.
 
 ## State management
-A single `TaskCubit` holds all tasks plus the search, filter and sort settings.
+`TaskCubit` holds all tasks plus the search, filter and sort settings. A separate `ThemeCubit` holds the selected theme mode and saves it on the device.
 
 - Cubit rather than Bloc: the actions are simple method calls and need no event transformation.
 - The visible list is computed from the state (`visibleTasks`), not stored, so it cannot go stale.
@@ -62,28 +60,16 @@ A single `TaskCubit` holds all tasks plus the search, filter and sort settings.
 | hive_ce, hive_ce_flutter | Local storage |
 | get_it | Dependency injection |
 | intl | Date formatting |
-| package_info_plus | App version information |
 | bloc_test, mocktail, flutter_test | Testing |
 | flutter_lints | Lint rules |
 
 ## Screenshots
 
-### Light mode
-<p>
-  <img src="screenshots/list_light.jpg" width="200" alt="Task list">
-  <img src="screenshots/create_light.jpg" width="200" alt="Create task">
-  <img src="screenshots/edit_light.jpg" width="200" alt="Edit task">
-  <img src="screenshots/detail_light.jpg" width="200" alt="Task details">
-  <img src="screenshots/filter_light.jpg" width="200" alt="Filter and sort">
-  <img src="screenshots/settings_light.jpg" width="200" alt="Settings">
-</p>
-
-### Dark mode
-<p>
-  <img src="screenshots/list_dark.jpg" width="200" alt="Task list, dark">
-  <img src="screenshots/create_dark.jpg" width="200" alt="Create task, dark">
-  <img src="screenshots/edit_dark.jpg" width="200" alt="Edit task, dark">
-  <img src="screenshots/detail_dark.jpg" width="200" alt="Task details, dark">
-  <img src="screenshots/filter_dark.jpg" width="200" alt="Filter and sort, dark">
-  <img src="screenshots/settings_dark.jpg" width="200" alt="Settings, dark">
-</p>
+| Screen | Light | Dark |
+|---|---|---|
+| Task list | <img src="screenshots/list_light.jpg" width="220" alt="Task list, light"> | <img src="screenshots/list_dark.jpg" width="220" alt="Task list, dark"> |
+| Create task | <img src="screenshots/create_light.jpg" width="220" alt="Create task, light"> | <img src="screenshots/create_dark.jpg" width="220" alt="Create task, dark"> |
+| Edit task | <img src="screenshots/edit_light.jpg" width="220" alt="Edit task, light"> | <img src="screenshots/edit_dark.jpg" width="220" alt="Edit task, dark"> |
+| Task details | <img src="screenshots/detail_light.jpg" width="220" alt="Task details, light"> | <img src="screenshots/detail_dark.jpg" width="220" alt="Task details, dark"> |
+| Filter and sort | <img src="screenshots/filter_light.jpg" width="220" alt="Filter and sort, light"> | <img src="screenshots/filter_dark.jpg" width="220" alt="Filter and sort, dark"> |
+| Settings | <img src="screenshots/settings_light.jpg" width="220" alt="Settings, light"> | <img src="screenshots/settings_dark.jpg" width="220" alt="Settings, dark"> |
