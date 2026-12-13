@@ -66,3 +66,24 @@ A single `TaskCubit` holds all tasks plus the search, filter and sort settings.
 | bloc_test, mocktail, flutter_test | Testing |
 | flutter_lints | Lint rules |
 
+## Screenshots
+
+### Light mode
+<p>
+  <img src="screenshots/list_light.jpg" width="200" alt="Task list">
+  <img src="screenshots/create_light.jpg" width="200" alt="Create task">
+  <img src="screenshots/edit_light.jpg" width="200" alt="Edit task">
+  <img src="screenshots/detail_light.jpg" width="200" alt="Task details">
+  <img src="screenshots/filter_light.jpg" width="200" alt="Filter and sort">
+  <img src="screenshots/settings_light.jpg" width="200" alt="Settings">
+</p>
+
+### Dark mode
+<p>
+  <img src="screenshots/list_dark.jpg" width="200" alt="Task list, dark">
+  <img src="screenshots/create_dark.jpg" width="200" alt="Create task, dark">
+  <img src="screenshots/edit_dark.jpg" width="200" alt="Edit task, dark">
+  <img src="screenshots/detail_dark.jpg" width="200" alt="Task details, dark">
+  <img src="screenshots/filter_dark.jpg" width="200" alt="Filter and sort, dark">
+  <img src="screenshots/settings_dark.jpg" width="200" alt="Settings, dark">
+</p>
