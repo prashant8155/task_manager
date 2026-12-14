@@ -10,54 +10,74 @@ Future<bool> confirmAndDeleteTask(BuildContext context, Task task) async {
   final cubit = context.read<TaskCubit>();
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      icon: const Icon(
-        Icons.delete_forever_rounded,
-        size: 36,
-        color: AppTheme.priorityHigh,
-      ),
-      title: const Text('Delete task?'),
-      titleTextStyle: Theme.of(dialogContext).textTheme.titleLarge,
-      content: RichText(
-        textAlign: TextAlign.center,
-        text: TextSpan(
-          style: Theme.of(dialogContext).textTheme.bodyMedium,
-          children: [
-            const TextSpan(text: '"'),
-            TextSpan(
-              text: task.title,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+    builder: (dialogContext) {
+      final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
+      return AlertDialog(
+        icon: Center(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppTheme.priorityHighBgDark
+                  : AppTheme.priorityHighBg,
+              shape: BoxShape.circle,
             ),
-            const TextSpan(text: '" will be permanently removed.'),
-          ],
-        ),
-      ),
-      actionsAlignment: MainAxisAlignment.center,
-      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-      actions: [
-        OutlinedButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(120, 44),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            child: const Icon(
+              Icons.delete_forever_rounded,
+              size: 28,
+              color: AppTheme.priorityHigh,
+            ),
           ),
-          child: const Text('Cancel'),
         ),
-        const SizedBox(width: 8),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppTheme.priorityHigh,
-            foregroundColor: Colors.white,
-            minimumSize: const Size(120, 44),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        title: const Text('Delete task?', textAlign: TextAlign.center),
+        titleTextStyle: Theme.of(dialogContext).textTheme.titleLarge,
+        content: RichText(
+          textAlign: TextAlign.center,
+          text: TextSpan(
+            style: Theme.of(dialogContext).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
+                ),
+            children: [
+              const TextSpan(text: '"'),
+              TextSpan(
+                text: task.title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(dialogContext).colorScheme.onSurface,
+                ),
+              ),
+              const TextSpan(text: '" will be permanently removed.'),
+            ],
           ),
-          child: const Text('Delete'),
         ),
-      ],
-    ),
+        actionsAlignment: MainAxisAlignment.center,
+        actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.priorityHigh,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Delete'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
   );
   if (confirmed != true) return false;
   return cubit.deleteTask(task.id);

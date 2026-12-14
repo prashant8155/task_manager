@@ -36,27 +36,45 @@ class _TaskSearchFieldState extends State<TaskSearchField> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return TextField(
-      controller: _controller,
-      onChanged: context.read<TaskCubit>().search,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: 'Search tasks…',
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: _hasText ? cs.primary : null,
-        ),
-        suffixIcon: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
-          child: _hasText
-              ? IconButton(
-                  key: const ValueKey('clear'),
-                  tooltip: 'Clear',
-                  icon: const Icon(Icons.cancel_rounded),
-                  iconSize: 18,
-                  onPressed: _clear,
-                )
-              : const SizedBox.shrink(key: ValueKey('empty')),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: cs.shadow.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: TextField(
+        controller: _controller,
+        onChanged: context.read<TaskCubit>().search,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: 'Search tasks by title…',
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            color: _hasText ? cs.primary : cs.onSurfaceVariant,
+          ),
+          suffixIcon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            transitionBuilder: (child, anim) =>
+                ScaleTransition(scale: anim, child: child),
+            child: _hasText
+                ? IconButton(
+                    key: const ValueKey('clear'),
+                    tooltip: 'Clear',
+                    icon: const Icon(Icons.cancel_rounded),
+                    iconSize: 18,
+                    onPressed: _clear,
+                  )
+                : const SizedBox.shrink(key: ValueKey('empty')),
+          ),
         ),
       ),
     );

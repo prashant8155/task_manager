@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:task_manager/core/theme/app_theme.dart';
 import 'package:task_manager/features/tasks/presentation/cubit/task_cubit.dart';
 import 'package:task_manager/features/tasks/presentation/cubit/task_state.dart';
 import 'package:task_manager/features/tasks/presentation/pages/task_details_page.dart';
@@ -24,8 +25,11 @@ class TaskListPage extends StatelessWidget {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded,
-                      color: Colors.white, size: 18),
+                  const Icon(
+                    Icons.error_outline_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(state.errorMessage!)),
                 ],
@@ -33,7 +37,8 @@ class TaskListPage extends StatelessWidget {
               backgroundColor: Theme.of(context).colorScheme.error,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(12),
+              ),
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               duration: const Duration(seconds: 3),
             ),
@@ -90,17 +95,27 @@ class _TaskListView extends StatelessWidget {
     final tasks = state.visibleTasks;
 
     return Scaffold(
-      // ── AppBar ──────────────────────────────────────────────────────
       appBar: AppBar(
         titleSpacing: 16,
         title: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                color: cs.primary,
-                borderRadius: BorderRadius.circular(8),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [cs.primary, cs.primary.withValues(alpha: 0.78)],
+                ),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: cs.primary.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Icon(Icons.check_rounded, size: 18, color: cs.onPrimary),
             ),
@@ -109,21 +124,16 @@ class _TaskListView extends StatelessWidget {
           ],
         ),
         actions: [
-          // Filter button with active-count badge
           _FilterButton(filterCount: filterCount),
           const SizedBox(width: 8),
         ],
       ),
-
-      // ── FAB ─────────────────────────────────────────────────────────
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(TaskFormPage.route()),
         icon: const Icon(Icons.add_rounded),
         label: const Text('New Task'),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-
-      // ── Body ────────────────────────────────────────────────────────
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
@@ -132,24 +142,19 @@ class _TaskListView extends StatelessWidget {
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                // Stats + search header
                 SliverToBoxAdapter(
                   child: TaskListHeader(state: state),
                 ),
-
-                // Active-filter pill row (only when filters are on)
                 if (filterCount > 0)
                   SliverToBoxAdapter(
                     child: _ActiveFilterRow(state: state),
                   ),
-
-                // Empty state
                 if (tasks.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: MessageView(
                       icon: state.tasks.isEmpty
-                          ? Icons.task_alt
+                          ? Icons.task_alt_rounded
                           : Icons.filter_list_off_rounded,
                       message: state.tasks.isEmpty
                           ? 'No tasks yet.\nTap "New Task" to get started.'
@@ -157,16 +162,76 @@ class _TaskListView extends StatelessWidget {
                     ),
                   )
                 else ...[
-                  // Task count label
+                  // Section header with count & quick sort trigger
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
                     sliver: SliverToBoxAdapter(
-                      child: Text(
-                        '${tasks.length} task${tasks.length == 1 ? '' : 's'}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelMedium
-                            ?.copyWith(color: cs.onSurfaceVariant),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Tasks',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(color: cs.onSurface),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cs.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${tasks.length}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: cs.onPrimaryContainer,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          InkWell(
+                            onTap: () => showTaskFilterSheet(context),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.cardSurface(context),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppTheme.surfaceBorder(context),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.swap_vert_rounded,
+                                    size: 14,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    state.sortOrder.label,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -283,7 +348,7 @@ class _ActiveFilterRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
         children: [
           Expanded(
@@ -341,8 +406,11 @@ class _FilterPill extends StatelessWidget {
           const SizedBox(width: 4),
           GestureDetector(
             onTap: onRemove,
-            child: Icon(Icons.close_rounded,
-                size: 14, color: cs.onPrimaryContainer),
+            child: Icon(
+              Icons.close_rounded,
+              size: 14,
+              color: cs.onPrimaryContainer,
+            ),
           ),
         ],
       ),

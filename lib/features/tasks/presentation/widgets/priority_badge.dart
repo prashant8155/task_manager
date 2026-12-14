@@ -36,14 +36,17 @@ class PriorityBadge extends StatelessWidget {
     final double iconSize = small ? 12 : 14;
     final double fontSize = small ? 11 : 12;
     final padding = small
-        ? const EdgeInsets.symmetric(horizontal: 7, vertical: 2)
-        : const EdgeInsets.symmetric(horizontal: 9, vertical: 4);
+        ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3)
+        : const EdgeInsets.symmetric(horizontal: 10, vertical: 4);
 
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: bg,
+        color: isDark ? fg.withValues(alpha: 0.16) : bg,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: fg.withValues(alpha: isDark ? 0.3 : 0.18),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -54,7 +57,7 @@ class PriorityBadge extends StatelessWidget {
             priority.label,
             style: TextStyle(
               fontSize: fontSize,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: fg,
               height: 1,
             ),

@@ -27,7 +27,8 @@ class TaskDetailsPage extends StatelessWidget {
     }
 
     final cs = Theme.of(context).colorScheme;
-    final isOverdue = task.isOverdue(DateTime.now());
+    final now = DateTime.now();
+    final isOverdue = task.isOverdue(now);
 
     final priorityColor = switch (task.priority) {
       TaskPriority.low => AppTheme.priorityLow,
@@ -40,9 +41,9 @@ class TaskDetailsPage extends StatelessWidget {
         slivers: [
           // ── Sliver hero header ───────────────────────────────────────
           SliverAppBar(
-            expandedHeight: 200,
+            expandedHeight: 215,
             pinned: true,
-            backgroundColor: cs.surface,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             leading: _BackButton(),
             actions: [
@@ -73,126 +74,187 @@ class TaskDetailsPage extends StatelessWidget {
           ),
 
           // ── Body sections ────────────────────────────────────────────
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                // Description
-                _SectionCard(
-                  icon: Icons.notes_rounded,
-                  title: 'Description',
-                  child: Text(
-                    task.description.isEmpty
-                        ? 'No description provided.'
-                        : task.description,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: task.description.isEmpty
-                              ? cs.onSurfaceVariant.withValues(alpha: 0.6)
-                              : cs.onSurface,
-                          fontStyle: task.description.isEmpty
-                              ? FontStyle.italic
-                              : FontStyle.normal,
-                          height: 1.65,
-                        ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Details grid
-                _SectionCard(
-                  icon: Icons.info_outline_rounded,
-                  title: 'Details',
+          SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 700),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                   child: Column(
                     children: [
-                      _DetailRow(
-                        icon: Icons.event_rounded,
-                        label: 'Due date',
-                        value: DateFormat.yMMMMd().format(task.dueDate),
-                        valueColor: isOverdue ? cs.error : null,
-                        trailing: isOverdue
-                            ? _Chip(
-                                label: 'Overdue',
-                                fg: cs.onErrorContainer,
-                                bg: cs.errorContainer,
-                              )
-                            : null,
-                      ),
-                      const Divider(height: 20),
-                      _DetailRow(
-                        icon: Icons.flag_rounded,
-                        label: 'Priority',
-                        value: task.priority.label,
-                        valueColor: priorityColor,
-                        trailing: PriorityBadge(priority: task.priority),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Completion toggle
-                _SectionCard(
-                  icon: Icons.check_circle_outline_rounded,
-                  title: 'Status',
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              task.isCompleted
-                                  ? 'Completed'
-                                  : 'Mark as complete',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: task.isCompleted
-                                        ? AppTheme.priorityLow
+                      // Description
+                      _SectionCard(
+                        icon: Icons.notes_rounded,
+                        title: 'Description',
+                        child: Text(
+                          task.description.isEmpty
+                              ? 'No description provided.'
+                              : task.description,
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: task.description.isEmpty
+                                        ? cs.onSurfaceVariant
+                                            .withValues(alpha: 0.65)
                                         : cs.onSurface,
+                                    fontStyle: task.description.isEmpty
+                                        ? FontStyle.italic
+                                        : FontStyle.normal,
+                                    height: 1.65,
                                   ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Details grid
+                      _SectionCard(
+                        icon: Icons.info_outline_rounded,
+                        title: 'Details',
+                        child: Column(
+                          children: [
+                            _DetailRow(
+                              icon: Icons.event_rounded,
+                              label: 'Due date',
+                              value: DateFormat.yMMMMd().format(task.dueDate),
+                              subtitle: _relativeDueLabel(task.dueDate, now),
+                              valueColor: isOverdue ? cs.error : null,
+                              trailing: isOverdue
+                                  ? _Chip(
+                                      label: 'Overdue',
+                                      fg: cs.onErrorContainer,
+                                      bg: cs.errorContainer,
+                                    )
+                                  : null,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              task.isCompleted
-                                  ? 'Task is done. Tap to mark pending.'
-                                  : 'Toggle when you finish this task.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: cs.onSurfaceVariant),
+                            const Divider(height: 22),
+                            _DetailRow(
+                              icon: Icons.flag_rounded,
+                              label: 'Priority',
+                              value: task.priority.label,
+                              valueColor: priorityColor,
+                              trailing: PriorityBadge(priority: task.priority),
                             ),
                           ],
                         ),
                       ),
-                      Switch(
-                        value: task.isCompleted,
-                        onChanged: (_) =>
-                            context.read<TaskCubit>().toggleCompletion(task),
+
+                      const SizedBox(height: 12),
+
+                      // Completion toggle
+                      _SectionCard(
+                        icon: Icons.check_circle_outline_rounded,
+                        title: 'Status',
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    task.isCompleted
+                                        ? 'Completed'
+                                        : 'In progress',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: task.isCompleted
+                                              ? AppTheme.priorityLow
+                                              : cs.onSurface,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    task.isCompleted
+                                        ? 'Task is done. Toggle to reopen.'
+                                        : 'Toggle when you finish this task.',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(color: cs.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: task.isCompleted,
+                              onChanged: (_) => context
+                                  .read<TaskCubit>()
+                                  .toggleCompletion(task),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-                const SizedBox(height: 24),
-
-                // Edit button
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit Task'),
-                  onPressed: () => Navigator.of(context)
-                      .push(TaskFormPage.route(task: task)),
-                ),
-              ]),
+              ),
             ),
           ),
         ],
       ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.cardSurface(context),
+          border: Border(
+            top: BorderSide(color: AppTheme.surfaceBorder(context)),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 700),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Edit Task'),
+                        onPressed: () => Navigator.of(context)
+                            .push(TaskFormPage.route(task: task)),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        icon: Icon(
+                          task.isCompleted
+                              ? Icons.replay_rounded
+                              : Icons.check_circle_outline_rounded,
+                          size: 18,
+                        ),
+                        label: Text(
+                          task.isCompleted ? 'Reopen' : 'Complete',
+                        ),
+                        onPressed: () =>
+                            context.read<TaskCubit>().toggleCompletion(task),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
+  }
+
+  String _relativeDueLabel(DateTime dueDate, DateTime now) {
+    final today = DateUtils.dateOnly(now);
+    final target = DateUtils.dateOnly(dueDate);
+    final diff = target.difference(today).inDays;
+    if (diff == 0) return 'Due today';
+    if (diff == 1) return 'Due tomorrow';
+    if (diff == -1) return '1 day ago';
+    if (diff < 0) return '${-diff} days overdue';
+    if (diff <= 7) return 'In $diff days';
+    return DateFormat('EEEE').format(dueDate);
   }
 }
 
@@ -204,15 +266,20 @@ class _BackButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(8),
       child: Material(
-        color: cs.surface.withValues(alpha: 0.85),
-        shape: const CircleBorder(),
+        color: AppTheme.cardSurface(context).withValues(alpha: 0.9),
+        shape: CircleBorder(
+          side: BorderSide(color: AppTheme.surfaceBorder(context)),
+        ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => Navigator.of(context).pop(),
           child: Padding(
             padding: const EdgeInsets.all(6),
-            child:
-                Icon(Icons.arrow_back_rounded, size: 20, color: cs.onSurface),
+            child: Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: cs.onSurface,
+            ),
           ),
         ),
       ),
@@ -244,74 +311,102 @@ class _HeroHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            priorityColor.withValues(alpha: isDark ? 0.25 : 0.14),
-            priorityColor.withValues(alpha: isDark ? 0.08 : 0.04),
+            priorityColor.withValues(alpha: isDark ? 0.22 : 0.14),
+            priorityColor.withValues(alpha: isDark ? 0.05 : 0.03),
           ],
         ),
+        border: Border(
+          bottom: BorderSide(color: AppTheme.surfaceBorder(context)),
+        ),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 72, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.end,
+      child: Stack(
         children: [
-          // Badges row
-          Row(
-            children: [
-              PriorityBadge(priority: task.priority),
-              const SizedBox(width: 8),
-              _Chip(
-                label: task.isCompleted ? 'Completed' : 'Pending',
-                fg: task.isCompleted
-                    ? AppTheme.priorityLow
-                    : cs.onSecondaryContainer,
-                bg: task.isCompleted
-                    ? AppTheme.priorityLow.withValues(alpha: 0.12)
-                    : cs.secondaryContainer,
-                icon: task.isCompleted
-                    ? Icons.check_circle_rounded
-                    : Icons.pending_rounded,
+          Positioned(
+            right: -30,
+            top: -20,
+            child: Container(
+              width: 140,
+              height: 140,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: priorityColor.withValues(alpha: isDark ? 0.08 : 0.07),
               ),
-              if (isOverdue) ...[
-                const SizedBox(width: 8),
-                _Chip(
-                  label: 'Overdue',
-                  fg: cs.onErrorContainer,
-                  bg: cs.errorContainer,
-                  icon: Icons.warning_amber_rounded,
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
-          // Title
-          Text(
-            task.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: tt.headlineSmall?.copyWith(
-              color: task.isCompleted ? cs.onSurfaceVariant : cs.onSurface,
-              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-              height: 1.25,
             ),
           ),
-          const SizedBox(height: 8),
-          // Due date
-          Row(
-            children: [
-              Icon(
-                Icons.event_rounded,
-                size: 14,
-                color: isOverdue ? cs.error : cs.onSurfaceVariant,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                'Due ${DateFormat.yMMMMd().format(task.dueDate)}',
-                style: tt.bodySmall?.copyWith(
-                  color: isOverdue ? cs.error : cs.onSurfaceVariant,
-                  fontWeight: isOverdue ? FontWeight.w700 : FontWeight.w500,
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 700),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 76, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        PriorityBadge(priority: task.priority),
+                        _Chip(
+                          label: task.isCompleted ? 'Completed' : 'Pending',
+                          fg: task.isCompleted
+                              ? AppTheme.priorityLow
+                              : cs.onSecondaryContainer,
+                          bg: task.isCompleted
+                              ? AppTheme.priorityLow
+                                  .withValues(alpha: isDark ? 0.2 : 0.12)
+                              : cs.secondaryContainer,
+                          icon: task.isCompleted
+                              ? Icons.check_circle_rounded
+                              : Icons.pending_rounded,
+                        ),
+                        if (isOverdue)
+                          _Chip(
+                            label: 'Overdue',
+                            fg: cs.onErrorContainer,
+                            bg: cs.errorContainer,
+                            icon: Icons.warning_amber_rounded,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      task.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.headlineSmall?.copyWith(
+                        color: task.isCompleted
+                            ? cs.onSurfaceVariant
+                            : cs.onSurface,
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        height: 1.25,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.event_rounded,
+                          size: 14,
+                          color: isOverdue ? cs.error : cs.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Due ${DateFormat.yMMMMd().format(task.dueDate)}',
+                          style: tt.bodySmall?.copyWith(
+                            color: isOverdue ? cs.error : cs.onSurfaceVariant,
+                            fontWeight:
+                                isOverdue ? FontWeight.w700 : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),
@@ -335,7 +430,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
@@ -347,9 +442,14 @@ class _Chip extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(label,
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
         ],
       ),
     );
@@ -371,12 +471,23 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5), width: 1),
+        color: AppTheme.cardSurface(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.surfaceBorder(context)),
+        boxShadow: isDark
+            ? const []
+            : [
+                BoxShadow(
+                  color: cs.shadow.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -390,12 +501,17 @@ class _SectionCard extends StatelessWidget {
                   color: cs.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, size: 14, color: cs.onPrimaryContainer),
+                child: Icon(icon, size: 15, color: cs.onPrimaryContainer),
               ),
               const SizedBox(width: 8),
-              Text(title,
-                  style: tt.labelMedium
-                      ?.copyWith(color: cs.onSurface, letterSpacing: 0.1)),
+              Text(
+                title,
+                style: tt.labelMedium?.copyWith(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.1,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -412,12 +528,14 @@ class _DetailRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.subtitle,
     this.valueColor,
     this.trailing,
   });
   final IconData icon;
   final String label;
   final String value;
+  final String? subtitle;
   final Color? valueColor;
   final Widget? trailing;
 
@@ -427,20 +545,34 @@ class _DetailRow extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Row(
       children: [
-        Icon(icon, size: 16, color: cs.onSurfaceVariant),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-            Text(value,
+        Icon(icon, size: 17, color: cs.onSurfaceVariant),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              Text(
+                value,
                 style: tt.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: valueColor ?? cs.onSurface)),
-          ],
+                  fontWeight: FontWeight.w600,
+                  color: valueColor ?? cs.onSurface,
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: tt.bodySmall?.copyWith(
+                    color: valueColor ?? cs.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+            ],
+          ),
         ),
-        const Spacer(),
         if (trailing != null) trailing!,
       ],
     );

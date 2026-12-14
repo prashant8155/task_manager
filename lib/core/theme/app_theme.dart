@@ -5,6 +5,17 @@ abstract final class AppTheme {
   static const Color _seed = Color(0xFF4F46E5); // Indigo-600
   static const Color _seedDark = Color(0xFF818CF8); // Indigo-400
 
+  // Surface & border tokens for consistent light/dark elevation
+  static const Color lightScaffold = Color(0xFFF4F6FB);
+  static const Color lightCard = Colors.white;
+  static const Color lightBorder = Color(0xFFE5E8F0);
+  static const Color lightInputFill = Color(0xFFF1F3F9);
+
+  static const Color darkScaffold = Color(0xFF0D1017);
+  static const Color darkCard = Color(0xFF161B26);
+  static const Color darkCardElevated = Color(0xFF1D2433);
+  static const Color darkBorder = Color(0xFF262E40);
+
   // Priority semantic colors — used across the whole app.
   static const Color priorityLow = Color(0xFF16A34A);
   static const Color priorityMedium = Color(0xFFD97706);
@@ -21,14 +32,21 @@ abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
+  static Color cardSurface(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? darkCard : lightCard;
+
+  static Color surfaceBorder(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? darkBorder
+          : lightBorder;
+
   static void applySystemUi(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor:
-            isDark ? const Color(0xFF1C1B1F) : Colors.white,
+        systemNavigationBarColor: isDark ? darkCard : Colors.white,
         systemNavigationBarIconBrightness:
             isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarDividerColor: Colors.transparent,
@@ -41,18 +59,27 @@ abstract final class AppTheme {
     final cs = ColorScheme.fromSeed(
       seedColor: isDark ? _seedDark : _seed,
       brightness: brightness,
+    ).copyWith(
+      surface: isDark ? darkCard : lightCard,
+      surfaceContainer: isDark ? darkCard : lightCard,
+      surfaceContainerHigh: isDark ? darkCardElevated : const Color(0xFFF8F9FC),
+      surfaceContainerHighest: isDark ? darkCardElevated : lightInputFill,
+      outlineVariant: isDark ? darkBorder : lightBorder,
     );
+
+    final borderColor = isDark ? darkBorder : lightBorder;
+    final cardColor = isDark ? darkCard : lightCard;
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,
-      scaffoldBackgroundColor: isDark ? cs.surface : const Color(0xFFF5F6FA),
+      scaffoldBackgroundColor: isDark ? darkScaffold : lightScaffold,
       // ── AppBar ──────────────────────────────────────────────────────
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0.5,
         centerTitle: false,
-        backgroundColor: isDark ? cs.surface : Colors.white,
+        backgroundColor: isDark ? darkScaffold : lightScaffold,
         foregroundColor: cs.onSurface,
         surfaceTintColor: Colors.transparent,
         shadowColor: cs.shadow.withValues(alpha: 0.08),
@@ -61,10 +88,10 @@ abstract final class AppTheme {
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         ),
         titleTextStyle: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
           color: cs.onSurface,
-          letterSpacing: -0.3,
+          letterSpacing: -0.4,
         ),
         iconTheme: IconThemeData(color: cs.onSurfaceVariant, size: 22),
         actionsIconTheme: IconThemeData(color: cs.onSurfaceVariant, size: 22),
@@ -73,19 +100,19 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
         height: 68,
-        backgroundColor: isDark ? cs.surface : Colors.white,
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
-        shadowColor: cs.shadow.withValues(alpha: 0.1),
         indicatorColor: cs.primaryContainer,
         indicatorShape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            letterSpacing: 0,
+            color: selected ? cs.primary : cs.onSurfaceVariant,
+            letterSpacing: 0.1,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -100,15 +127,30 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: isDark
-                ? cs.outlineVariant.withValues(alpha: 0.4)
-                : const Color(0xFFE8EAED),
-          ),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: borderColor),
         ),
-        color: isDark ? cs.surfaceContainer : Colors.white,
+        color: cardColor,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      ),
+      // ── Dialog ──────────────────────────────────────────────────────
+      dialogTheme: DialogThemeData(
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: borderColor),
+        ),
+      ),
+      // ── PopupMenu ───────────────────────────────────────────────────
+      popupMenuTheme: PopupMenuThemeData(
+        color: isDark ? darkCardElevated : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: borderColor),
+        ),
       ),
       // ── Chip ────────────────────────────────────────────────────────
       chipTheme: ChipThemeData(
@@ -121,31 +163,25 @@ abstract final class AppTheme {
       // ── Input ───────────────────────────────────────────────────────
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark
-            ? cs.surfaceContainerHighest.withValues(alpha: 0.5)
-            : const Color(0xFFF3F4F6),
+        fillColor: isDark ? darkCard : Colors.white,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(
-            color: isDark
-                ? cs.outlineVariant.withValues(alpha: 0.4)
-                : const Color(0xFFE5E7EB),
-          ),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: cs.primary, width: 2),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: cs.primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: cs.error, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: cs.error, width: 2),
         ),
         contentPadding:
@@ -158,28 +194,34 @@ abstract final class AppTheme {
       // ── Buttons ─────────────────────────────────────────────────────
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(double.infinity, 52),
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(double.infinity, 52),
+          minimumSize: const Size(64, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          side: BorderSide(color: borderColor),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          side: BorderSide(color: borderColor),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 3,
+        highlightElevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         extendedTextStyle:
             const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -192,29 +234,27 @@ abstract final class AppTheme {
       ),
       // ── Divider ─────────────────────────────────────────────────────
       dividerTheme: DividerThemeData(
-        color: isDark
-            ? cs.outlineVariant.withValues(alpha: 0.4)
-            : const Color(0xFFE8EAED),
+        color: borderColor,
         space: 1,
         thickness: 1,
       ),
       // ── Bottom sheet ────────────────────────────────────────────────
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: isDark ? cs.surfaceContainer : Colors.white,
+        backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         showDragHandle: true,
-        dragHandleColor: cs.outlineVariant,
-        dragHandleSize: const Size(36, 4),
-        modalElevation: 4,
+        dragHandleColor: cs.onSurfaceVariant.withValues(alpha: 0.35),
+        dragHandleSize: const Size(40, 4),
+        modalElevation: 6,
         clipBehavior: Clip.antiAlias,
       ),
       // ── Typography ──────────────────────────────────────────────────
       textTheme: const TextTheme(
         headlineLarge:
-            TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+            TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.6),
         headlineMedium:
             TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.4),
         headlineSmall:

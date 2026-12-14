@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Centered icon, heading and message — used for empty and error states.
+/// Centered icon, message and optional action — used for empty and error states.
 class MessageView extends StatelessWidget {
   const MessageView({
     required this.icon,
@@ -20,18 +20,27 @@ class MessageView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.all(36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: cs.primaryContainer.withValues(alpha: 0.5),
+                color: cs.primaryContainer.withValues(alpha: 0.35),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 38, color: cs.primary),
+              alignment: Alignment.center,
+              child: Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer.withValues(alpha: 0.7),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 32, color: cs.primary),
+              ),
             ),
             const SizedBox(height: 20),
             Text(

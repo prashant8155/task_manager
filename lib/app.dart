@@ -44,22 +44,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  static const _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.checklist_outlined),
-      selectedIcon: Icon(Icons.checklist_rounded),
-      label: 'Tasks',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.settings_outlined),
-      selectedIcon: Icon(Icons.settings_rounded),
-      label: 'Settings',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final pendingCount = context.select(
+      (TaskCubit cubit) => cubit.state.pendingCount,
+    );
 
     AppTheme.applySystemUi(Theme.of(context).brightness);
 
@@ -75,17 +64,54 @@ class _MainShellState extends State<MainShell> {
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-              width: 0.5,
+              color: AppTheme.surfaceBorder(context),
+              width: 1,
             ),
           ),
         ),
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: _destinations,
+          destinations: [
+            NavigationDestination(
+              icon: _TasksNavIcon(
+                icon: Icons.checklist_outlined,
+                pendingCount: pendingCount,
+              ),
+              selectedIcon: _TasksNavIcon(
+                icon: Icons.checklist_rounded,
+                pendingCount: pendingCount,
+              ),
+              label: 'Tasks',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Settings',
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _TasksNavIcon extends StatelessWidget {
+  const _TasksNavIcon({
+    required this.icon,
+    required this.pendingCount,
+  });
+
+  final IconData icon;
+  final int pendingCount;
+
+  @override
+  Widget build(BuildContext context) {
+    if (pendingCount <= 0) return Icon(icon);
+    return Badge.count(
+      count: pendingCount,
+      maxCount: 99,
+      child: Icon(icon),
     );
   }
 }
